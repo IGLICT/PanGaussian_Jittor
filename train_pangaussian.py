@@ -58,6 +58,7 @@ def train(a):
         key = {
             "scene": input_stamp(scene_path),
             "backend": "jittor",
+            "field_update_version": 3,
             "seed": a.seed,
             "steps": a.steps,
             "batch": a.batch,

@@ -44,15 +44,23 @@ def run(a):
     selected = [views[n] for n in a.views] if a.views else list(views.values())
     if any(Path(v.name).is_absolute() or ".." in Path(v.name).parts for v in selected):
         raise ValueError("Camera names must be relative image paths")
-    scene = FrozenScene(a.scene / "point_cloud.ply", stream_vertices=True)
-    raw = np.load(
-        a.model / f"hierarchy_level/level_{a.level}/features.npy",
-        mmap_mode="c",
-        allow_pickle=False,
-    )
-    if raw.shape != (len(scene.xyz), 16):
-        raise ValueError("Expected a 16-dimensional feature for each Gaussian")
-    field = jt.normalize(jt.array(np.asarray(raw)).float32(), dim=1)
+    feature_path = a.model / f"hierarchy_level/level_{a.level}/features.npy"
+    if feature_path.is_file():
+        scene = FrozenScene(a.scene / "point_cloud.ply", stream_vertices=True)
+        raw = np.load(feature_path, mmap_mode="c", allow_pickle=False)
+        if raw.shape != (len(scene.xyz), 16):
+            raise ValueError("Expected a 16-dimensional feature for each Gaussian")
+        features = jt.array(np.asarray(raw)).float32()
+    else:
+        # Historical releases store geometry and features together in the level PLY.
+        ply = a.model / f"point_cloud/level_{a.level}/Final/point_cloud.ply"
+        if not ply.is_file():
+            raise FileNotFoundError(f"No semantic field at {feature_path} or {ply}")
+        scene = FrozenScene(ply, stream_vertices=True, load_semantics=True)
+        features = scene.semantic_features
+        del scene.semantic_features
+    field = jt.normalize(features, dim=1)
+    del features
 
     def render(v):
         features, xyz = scene.render_surface(v, field)

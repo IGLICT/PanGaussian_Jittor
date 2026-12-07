@@ -45,7 +45,7 @@ bash rasterizer/build.sh
 python -c 'import jittor as jt; jt.flags.use_cuda=1; print(jt.ones((1,)).numpy())'
 ```
 
-Jittor compiles operators on first use. The build targets the first GPU listed by `nvidia-smi`. Set `CUDAARCHS` for another architecture or `GLM_INCLUDE_DIR` for a custom GLM installation.
+When updating an existing checkout, rerun `bash rasterizer/build.sh` before opening a scene. Jittor compiles operators on first use. The build targets the first GPU listed by `nvidia-smi`. Set `CUDAARCHS` for another architecture or `GLM_INCLUDE_DIR` for a custom GLM installation.
 
 ## Train on a scene
 
@@ -75,7 +75,9 @@ Use `--levels 1` for whole entities. At finer levels, candidate masks split thei
 python semantic_gui.py --scene scenes/my_scene --output runs/my_scene --exports-dir edits
 ```
 
-![Native Jittor editor on Replica Office-0. The selected entity is outlined in cyan.](assets/studio.png)
+![The native Jittor editor shows the Replica Room-0 living room. The coffee table is highlighted in turquoise, and the scene inspector shows its selection and editing controls.](assets/studio.png)
+
+*Replica Room-0, camera 130. The coffee table is selected at the entity level. The selection contains 15,443 points in the Gaussian point cloud.*
 
 The editor needs an OpenGL-capable X11 display. Choose **Entity**, right-click an object and switch cameras to inspect it. Use **Drag selected object** or **Remove selected object**, then **Save edited scene** to write a new PLY. [Editor controls](docs/workflows.md#desktop-editor)
 
