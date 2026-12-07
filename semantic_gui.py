@@ -594,7 +594,6 @@ class GaussianSplattingGUI:
         self.object_head_loaded = False
         self.object_cls_colors = None
 
-        # 目前分类头仅在 level_1 训练并保存
         if self.cluster_level == 1:
             head_filename = "object_head_level1.npz"
         elif self.cluster_level == 2:
@@ -611,36 +610,28 @@ class GaussianSplattingGUI:
             return
 
         try:
-            state_dict = {
-                k: jt.array(v)
-                for k, v in np.load(head_path, allow_pickle=False).items()
-            }
+            with np.load(head_path, allow_pickle=False) as archive:
+                weight, bias = archive["weight"], archive["bias"]
+            in_ch = self.engine.seg_feat_dim
+            if weight.ndim != 4 or weight.shape[1:] != (in_ch, 1, 1):
+                raise ValueError(
+                    f"expected weight shape (classes, {in_ch}, 1, 1), got {weight.shape}"
+                )
+            out_ch = weight.shape[0]
+            if out_ch == 0 or bias.shape != (out_ch,):
+                raise ValueError(
+                    f"expected one bias per class, got {out_ch} classes and bias shape {bias.shape}"
+                )
+            if weight.dtype.kind != "f" or bias.dtype.kind != "f":
+                raise ValueError("weight and bias must be floating-point arrays")
+            weight = weight.astype(np.float32, copy=False)
+            bias = bias.astype(np.float32, copy=False)
+            if not (np.isfinite(weight).all() and np.isfinite(bias).all()):
+                raise ValueError("weight and bias must contain finite float32 values")
+            head = jt.nn.Conv2d(in_ch, out_ch, kernel_size=1)
+            head.load_parameters({"weight": weight, "bias": bias})
         except Exception as e:
             print("[ObjectHead] failed to load:", head_path, "error:", e)
-            return
-
-        if "weight" not in state_dict:
-            print("[ObjectHead] invalid state dict (no 'weight'):", head_path)
-            return
-
-        weight = state_dict["weight"]  # [out_channels, in_channels, 1, 1]
-        if weight.dim() != 4 or weight.shape[2] != 1 or weight.shape[3] != 1:
-            print("[ObjectHead] unexpected weight shape:", tuple(weight.shape))
-            return
-
-        out_ch, in_ch, _, _ = weight.shape
-        in_ch_expected = self.engine.seg_feat_dim
-        if in_ch != in_ch_expected:
-            print(
-                f"[ObjectHead] in_channels mismatch: head={in_ch}, seg_feat_dim={in_ch_expected}"
-            )
-            return
-
-        head = jt.nn.Conv2d(in_ch, out_ch, kernel_size=1)
-        try:
-            head.load_parameters(state_dict)
-        except Exception as e:
-            print("[ObjectHead] load_state_dict failed:", e)
             return
 
         head.eval()

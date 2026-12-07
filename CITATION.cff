@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please use this citation when referencing the PanGaussian Jittor implementation."
+type: software
+title: PanGaussian for Jittor
+authors:
+  - family-names: Ma
+    given-names: Tao
+  - family-names: Yu
+    given-names: Chaohui
+  - family-names: Chen
+    given-names: Shu-Yu
+  - family-names: Wang
+    given-names: Fan
+  - family-names: Lai
+    given-names: Yu-Kun
+  - family-names: Gao
+    given-names: Lin
+repository-code: "https://github.com/IGLICT/PanGaussian_Jittor"
+date-released: "2026-12-07"
