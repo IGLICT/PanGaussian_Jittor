@@ -1,21 +1,39 @@
-<h1 align="center">PanGaussian</h1>
-
-<p align="center"><strong>Beyond Rendering: Panoptic Multi-Granularity Segmentation for Interactive 3D Scene Editing</strong></p>
-
 <p align="center">
-  Tao Ma<sup>1,2</sup> · Chaohui Yu<sup>3,4</sup> · Shu-Yu Chen<sup>2</sup> · Fan Wang<sup>3</sup> · Yu-Kun Lai<sup>5</sup> · Lin Gao<sup>1,2</sup>
+  <a href="https://marine318.github.io/PanGaussian/"><img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/project-banner.png" width="100%" alt="PanGaussian, AAAI 2027. A typewriter point cloud shown in appearance and fine-part colors."></a>
 </p>
 
-<p align="center">
-  <sup>1</sup> University of Chinese Academy of Sciences ·
-  <sup>2</sup> Institute of Computing Technology, Chinese Academy of Sciences<br>
-  <sup>3</sup> DAMO Academy, Alibaba Group · <sup>4</sup> Hupan Lab · <sup>5</sup> Cardiff University
-</p>
+<h1 align="center">Beyond Rendering</h1>
+
+<p align="center"><strong>Panoptic Multi-Granularity Segmentation for Interactive 3D Scene Editing</strong><br>
+AAAI 2027 · Native Jittor implementation</p>
+
+<p align="center">Tao Ma<sup>1,2</sup> · Chaohui Yu<sup>3,4</sup> · Shu-Yu Chen<sup>2</sup> · Fan Wang<sup>3</sup> · Yu-Kun Lai<sup>5</sup> · Lin Gao<sup>1,2</sup></p>
 
 <p align="center">
-  <a href="#method">Method</a> · <a href="#quick-start">Quick start</a> ·
-  <a href="docs/workflows.md#desktop-editor">Editor guide</a> · <a href="#citation">Citation</a>
+  <a href="https://marine318.github.io/PanGaussian/"><strong>Project Page</strong></a> &nbsp;·&nbsp;
+  <a href="https://marine318.github.io/PanGaussian/assets/paper.pdf">Paper PDF</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Marine318/PanGaussian">PyTorch code</a> &nbsp;·&nbsp;
+  <a href="https://github.com/IGLICT/PanGaussian_Jittor">Jittor code</a>
 </p>
+
+<details>
+<summary>Author affiliations</summary>
+
+1. University of Chinese Academy of Sciences
+2. Institute of Computing Technology, Chinese Academy of Sciences
+3. DAMO Academy, Alibaba Group
+4. Hupan Lab
+5. School of Computer Science &amp; Informatics, Cardiff University
+
+</details>
+
+This repository implements PanGaussian’s semantic-field training, cross-view queries, rendering and desktop editor in Jittor. Start with a reconstructed Gaussian point cloud, registered cameras and externally prepared 2D masks. The linked project-page examples were produced with the [original PyTorch implementation](https://github.com/Marine318/PanGaussian).
+
+| Explore the paper | Run the Jittor implementation |
+| --- | --- |
+| [Compare photographs and predicted masks](https://marine318.github.io/PanGaussian/#explore) | [Install Jittor and build the rasterizer](#1-install) |
+| [Rotate the hierarchical Gaussian point clouds](https://marine318.github.io/PanGaussian/#point-clouds) | [Prepare a scene](#2-prepare-a-scene) |
+| [Watch the editing demos](https://marine318.github.io/PanGaussian/#demos) | [Train and open the editor](#3-train-and-open-the-editor) |
 
 ![PanGaussian Studio showing an entity outlined in cyan in a reconstructed office, alongside selection, translation and export controls.](assets/studio.png)
 
@@ -92,7 +110,21 @@ Select **Entity** under **Method** and right-click an object. Switch cameras to 
 
 ## Citation
 
-To cite the Jittor implementation, use the following software citation or the repository's [citation metadata](CITATION.cff).
+For the paper, use the following citation.
+
+```bibtex
+@inproceedings{ma2027pangaussian,
+  title     = {Beyond Rendering: Panoptic Multi-Granularity Segmentation for Interactive 3D Scene Editing},
+  author    = {Ma, Tao and Yu, Chaohui and Chen, Shu-Yu and Wang, Fan and Lai, Yu-Kun and Gao, Lin},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
+
+<details>
+<summary>Jittor software citation</summary>
+
+The implementation also has [software citation metadata](CITATION.cff).
 
 ```bibtex
 @misc{ma2026pangaussianjittor,
@@ -103,6 +135,8 @@ To cite the Jittor implementation, use the following software citation or the re
   url = {https://github.com/IGLICT/PanGaussian_Jittor}
 }
 ```
+
+</details>
 
 ## Acknowledgments and license
 
