@@ -8,12 +8,13 @@ import jittor as jt
 from jittor import nn
 from scipy.spatial import cKDTree
 
+from .random_stream import FieldRandomStream
 from .sampled import sampled_features
 
 
-def field_initialization(n, dims, membership, previous):
+def field_initialization(n, dims, membership, previous, rng):
     with jt.no_grad():
-        proto = jt.normalize(jt.randn((membership.shape[0], dims)))
+        proto = jt.normalize(rng.normal((membership.shape[0], dims)))
         if previous is None:
             # A community contributes once to each Gaussian it covers, independent
             # of the number of camera masks that voted for that membership.
@@ -24,7 +25,7 @@ def field_initialization(n, dims, membership, previous):
             sums = proto[jt.array(classes)].reindex_reduce(
                 "add", [n, dims], ["@e0(i0)", "i1"], extras=[points]
             )
-            random_field = jt.normalize(jt.randn((n, dims)))
+            random_field = jt.normalize(rng.normal((n, dims)))
             data = jt.where(
                 sums.sqr().sum(1, keepdims=True) > 0, jt.normalize(sums), random_field
             )
@@ -89,9 +90,9 @@ def optimize(
     squared_anchor=False,
 ):
     jt.set_global_seed(seed)
-    rng = np.random.default_rng(seed)
+    rng = FieldRandomStream(seed)
     random = np.random.default_rng(seed)
-    field, proto = field_initialization(len(labels), 16, membership, previous)
+    field, proto = field_initialization(len(labels), 16, membership, previous, rng)
     opt = jt.optim.Adam([field], lr=lr)
     by_view = defaultdict(list)
     for j, row in enumerate(rows):
@@ -169,7 +170,7 @@ def optimize(
             starts[classes]
             + (random.random(len(classes)) * sizes[classes]).astype(np.int64)
         ]
-        uniform = rng.choice(valid, batch - len(classes))
+        uniform = valid[rng.indices(len(valid), batch - len(classes)).numpy()]
         sampled_points = np.concatenate([uniform, by_class]).astype(np.int32)
         y = labels[sampled_points]
         points = jt.array(sampled_points).stop_grad()
@@ -191,6 +192,9 @@ def optimize(
         loss = loss2 + loss3 + weight * anchor
         if not np.isfinite(loss.item()):
             raise FloatingPointError(f"Nonfinite objective at step {step}")
+        # Jittor adds epsilon before bias correction. Scale it so the corrected
+        # second moment has the same 1e-8 denominator offset at every step.
+        opt.eps = 1e-8 * math.sqrt(1 - opt.betas[1] ** (step + 1))
         opt.step(loss)
         jt.sync_all()
         del normalized, feature_batches, feat3, rays

@@ -11,6 +11,8 @@ import jittor as jt
 from .raster import (
     GaussianRasterizationSettings,
     GaussianRasterizer,
+    frozen_opacity,
+    frozen_shape,
 )
 from PIL import Image
 from plyfile import PlyData, PlyElement
@@ -94,7 +96,7 @@ def read_views(scene, stride=1, exclude=()):
 
 
 class FrozenScene:
-    def __init__(self, path, *, stream_vertices=False):
+    def __init__(self, path, *, stream_vertices=False, load_semantics=False):
         self.path = Path(path)
         self.vertices = PlyData.read(str(self.path))["vertex"].data
         vertices = self.vertices
@@ -105,6 +107,11 @@ class FrozenScene:
             "opacity": ["opacity"],
             "colors": [f"f_dc_{j}" for j in range(3)],
         }
+        if load_semantics:
+            columns = [f"segfeat_{i}" for i in range(16)]
+            if not set(columns).issubset(vertices.dtype.names):
+                raise ValueError(f"Expected 16 segfeat columns in {self.path}")
+            fields["semantic_features"] = columns
         n = len(vertices)
         use_windows = stream_vertices and isinstance(vertices, np.memmap)
         for name, columns in fields.items():
@@ -120,9 +127,8 @@ class FrozenScene:
                 for j, key in enumerate(columns):
                     packed[start:end, j] = block[key]
             setattr(self, name, jt.array(packed).stop_grad().sync())
-        self.scales = self.scales.exp()
-        self.rotation = jt.normalize(self.rotation, dim=1)
-        self.opacity = self.opacity.sigmoid()
+        self.scales, self.rotation = frozen_shape(self.scales, self.rotation)
+        self.opacity = frozen_opacity(self.opacity)
         self.colors = (self.colors * 0.28209479 + 0.5).maximum(0)
         self.screen = jt.zeros_like(self.xyz)
         if use_windows:

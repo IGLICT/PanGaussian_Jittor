@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 
 import numpy as np
 import jittor as jt
-from pangaussian.raster import GaussianRasterizer
+from pangaussian.raster import GaussianRasterizer, frozen_opacity, frozen_shape
 from plyfile import PlyData, PlyElement
 
 from .scene_io import View, read_views
@@ -67,8 +67,9 @@ class EditorCloud:
         self._xyz = columns(("x", "y", "z"))
         self._opacity = columns(["opacity"])
         self._scaling = columns([f"scale_{i}" for i in range(3)])
-        self.scales = self._scaling.exp()
-        self.rotations = jt.normalize(columns([f"rot_{i}" for i in range(4)]))
+        self.scales, self.rotations = frozen_shape(
+            self._scaling, columns([f"rot_{i}" for i in range(4)])
+        )
         dc = columns([f"f_dc_{i}" for i in range(3)])[:, None, :]
         rest = sorted(
             (k for k in names if k.startswith("f_rest_")), key=lambda k: int(k[7:])
@@ -115,7 +116,7 @@ class EditorCloud:
             means3D=self._xyz,
             means2D=self.screen,
             shs=self.sh,
-            opacities=self._opacity.sigmoid(),
+            opacities=frozen_opacity(self._opacity),
             scales=self.scales,
             rotations=self.rotations,
             extra_attrs=self.features,

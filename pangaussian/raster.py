@@ -57,6 +57,25 @@ def kernel(shapes, types, inputs, code, **data):
         )
 
 
+def frozen_shape(log_scales, quaternions):
+    return kernel(
+        [log_scales.shape, quaternions.shape],
+        ["float32", "float32"],
+        [log_scales, quaternions],
+        "CudaRasterizer::activateShape(in0_shape0, in0_p, in1_p, out0_p, out1_p);",
+    )
+
+
+def frozen_opacity(logits):
+    (opacity,) = kernel(
+        [logits.shape],
+        ["float32"],
+        [logits],
+        "CudaRasterizer::activateOpacity(in0_shape0, in0_p, out0_p);",
+    )
+    return opacity
+
+
 def project(cfg, xyz, sh, colors, opacity, scales, rot):
     n = xyz.shape[0]
     if not n:
