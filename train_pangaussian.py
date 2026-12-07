@@ -17,6 +17,7 @@ from pangaussian.graph import aligned_parts, associate, associate_parts
 from pangaussian.project import Backprojector
 from pangaussian.sampled import FrozenViews
 from pangaussian.scene_io import FrozenScene, read_views
+from plyfile import PlyData
 from scipy import sparse
 
 
@@ -40,6 +41,71 @@ def input_stamp(path):
     return [str(path.resolve()), stat.st_size, stat.st_mtime_ns]
 
 
+def load_parent_partition(model, level, scene_path, n, parents):
+    folder = model / f"hierarchy_level/level_{level}"
+    path = folder / "entity_labels.npy"
+    marker = folder / "complete.json"
+    inputs = (
+        json.loads(marker.read_text()).get("inputs", {}) if marker.is_file() else {}
+    )
+    if inputs.get("scene") != input_stamp(scene_path):
+        # Older and relocated runs can establish point order from their level PLY.
+        cloud = model / f"point_cloud/level_{level}/Final/point_cloud.ply"
+        if not cloud.is_file():
+            raise ValueError(
+                f"Cannot verify point order for {path}. Supply its matching level PLY."
+            )
+        source = PlyData.read(str(scene_path), mmap="r")["vertex"].data
+        reference = PlyData.read(str(cloud), mmap="r")["vertex"].data
+        names = (
+            "x",
+            "y",
+            "z",
+            "opacity",
+            "scale_0",
+            "scale_1",
+            "scale_2",
+            "rot_0",
+            "rot_1",
+            "rot_2",
+            "rot_3",
+        )
+        if len(reference) != n or not set(names).issubset(reference.dtype.names):
+            raise ValueError(f"Reference geometry differs from {scene_path}")
+        for start in range(0, n, 65536):
+            a, b = source[start : start + 65536], reference[start : start + 65536]
+            if any(not np.array_equal(a[k], b[k]) for k in names):
+                raise ValueError(
+                    f"Reference geometry or point order differs from {scene_path}"
+                )
+
+    labels = np.load(path, mmap_mode="r", allow_pickle=False)
+    if labels.shape not in ((n,), (n, 1)) or labels.dtype.kind not in "iu" or n == 0:
+        raise ValueError(f"Expected one integer parent label per point at {path}")
+    labels = labels.reshape(-1)
+    low, high = int(labels.min()), int(labels.max())
+    if low < -1 or not 0 <= high < min(n, 2**31 - 1):
+        raise ValueError(f"Invalid parent identifiers at {path}")
+    if parents is not None:
+        smallest = np.full(high + 1, np.iinfo(np.int32).max, dtype=np.int32)
+        largest = np.full(high + 1, -1, dtype=np.int32)
+        for start in range(0, n, 65536):
+            child, parent = (
+                labels[start : start + 65536],
+                parents[start : start + 65536],
+            )
+            if np.any((child < 0) != (parent < 0)):
+                raise ValueError(
+                    f"Reference partition changes unassigned points at {path}"
+                )
+            valid = child >= 0
+            np.minimum.at(smallest, child[valid], parent[valid])
+            np.maximum.at(largest, child[valid], parent[valid])
+        if np.any((largest >= 0) & (smallest != largest)):
+            raise ValueError(f"A reference child spans multiple parents at {path}")
+    return labels.astype(np.int32, copy=False)
+
+
 def train(a):
     a.output.mkdir(parents=True, exist_ok=True)
     skip = set(a.exclude_views.read_text().splitlines()) if a.exclude_views else set()
@@ -48,6 +114,13 @@ def train(a):
         raise ValueError("No training cameras")
     candidates = projector = scene = previous_folder = None
     scene_path = a.scene / "point_cloud.ply"
+    parent_model = getattr(a, "parent_model", None)
+    if parent_model is not None and (
+        a.levels < 2 or parent_model.resolve() == a.output.resolve()
+    ):
+        raise ValueError(
+            "--parent-model requires at least two levels and a separate output"
+        )
     for level in range(a.levels):
         level_started = time.monotonic()
         folder = a.output / "hierarchy_level" / f"level_{level}"
@@ -78,6 +151,16 @@ def train(a):
                 if p.stem in ("cameras", "images")
             ],
         }
+        fixed_parent = parent_model is not None and level < a.levels - 1
+        if fixed_parent:
+            parent_file = (
+                parent_model / f"hierarchy_level/level_{level}/entity_labels.npy"
+            )
+            if parent_file.resolve() == (folder / "entity_labels.npy").resolve():
+                raise ValueError(
+                    "Reference partitions must be outside the training output"
+                )
+            key["fixed_parent_partition"] = input_stamp(parent_file)
         if level >= 2:
             key["retain_hierarchy_context"] = True
         if a.reciprocal:
@@ -139,6 +222,11 @@ def train(a):
         parents = (
             np.load(previous_folder / "entity_labels.npy", mmap_mode="r")
             if previous_folder
+            else None
+        )
+        reference_partition = (
+            load_parent_partition(parent_model, level, scene_path, n, parents)
+            if fixed_parent
             else None
         )
         part_groups = {}
@@ -224,7 +312,10 @@ def train(a):
         del output, field
         tmp.replace(feature_path)
         feat = np.load(feature_path, mmap_mode="r")
-        if level == 0:
+        if reference_partition is not None:
+            partition = reference_partition
+            stats["partition_source"] = str(parent_file.resolve())
+        elif level == 0:
             partition = cluster(
                 xyz,
                 feat,
@@ -322,6 +413,11 @@ if __name__ == "__main__":
         help="store projected cameras on scratch or recompute evicted cameras on GPU",
     )
     p.add_argument("--levels", type=int, default=3)
+    p.add_argument(
+        "--parent-model",
+        type=Path,
+        help="preserve this run's point partitions below the final level while fitting every semantic field anew",
+    )
     p.add_argument("--steps", type=int, default=1000, help="optimizer steps per level")
     p.add_argument(
         "--stride",

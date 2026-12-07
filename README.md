@@ -67,7 +67,7 @@ Use a COLMAP `PINHOLE` or `SIMPLE_PINHOLE` model in text or binary format. Each 
 bash scripts/run_pangaussian.sh scenes/my_scene runs/my_scene --levels 3
 ```
 
-Use `--levels 1` for whole entities. At finer levels, candidate masks split their parent entities. Training stops when the candidates yield no additional split. [Training options and memory-mapped storage](docs/workflows.md#training-and-storage)
+Use `--levels 1` for whole entities. To fit new Jittor fields over an existing parent hierarchy, pass `--parent-model runs/original_hierarchy`. At finer levels, candidate masks split their parent entities. Training stops when the candidates yield no additional split. [Training options and memory-mapped storage](docs/workflows.md#training-and-storage)
 
 ## Desktop editor
 
