@@ -1,6 +1,6 @@
 # PanGaussian workflows
 
-The commands below run from the repository root after [installation and scene preparation](../README.md#quick-start). Replace example camera names and PLY filenames with those from your scene.
+The commands below run from the repository root after [installation and scene preparation](../README.md#installation). Replace example camera names and PLY filenames with those from your scene.
 
 ## Desktop editor
 
@@ -41,6 +41,8 @@ python query_masks.py --scene scenes/my_scene --model runs/my_scene --level 0 \
   --views frame_002 frame_003 --output masks
 ```
 
+The query also accepts original PyTorch run directories. It reads `hierarchy_level/level_K/features.npy` with the matching scene geometry, or the coordinates and 16 `segfeat_*` channels together from `point_cloud/level_K/Final/point_cloud.ply`. Both paths run in Jittor.
+
 Spatial matching uses backprojected depth rendered by the frozen Gaussians. Set `--decay` for the coordinate scale of the scene. The scorer processes bounded blocks. `--max-anchors` optionally limits the points sampled from very dense prompts.
 
 ## Headless selection
@@ -54,6 +56,8 @@ python render_hierarchy.py --scene scenes/my_scene --model runs/my_scene \
 The click arguments are view name, horizontal pixel, vertical pixel and hierarchy level. The preview shows the same selected entity across the requested cameras.
 
 ## Training and storage
+
+For matched runs, use the same GPU model, seed, cameras, 2D masks, clustering backend and training options in both implementations. Use a fresh output directory when retraining a field produced by an earlier optimizer. Existing fields still open in the editor and query tools.
 
 The training wrapper uses reciprocal mask association, a squared prototype anchor and up to 2,000 optimization steps per level by default. It samples every fourth registered view. With `--levels 1` it trains the entity field alone. With `--levels 3` it can train two additional levels, each within its parent segments. Training stops early when no unused finer masks align with the current parents.
 
