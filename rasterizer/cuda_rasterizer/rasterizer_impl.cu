@@ -437,3 +437,39 @@ void CudaRasterizer::Rasterizer::backward(
 extern "C" size_t pg_geometry_bytes(int n) { return CudaRasterizer::required<CudaRasterizer::GeometryState>(n); }
 extern "C" size_t pg_bin_bytes(int n) { return CudaRasterizer::required<CudaRasterizer::BinningState>(n); }
 extern "C" size_t pg_image_bytes(int n) { return CudaRasterizer::required<CudaRasterizer::ImageState>(n); }
+
+namespace
+{
+    // Frozen-scene preprocessing is compiled without JIT fast-math. A one-ULP
+    // change in a nearly singular projected covariance can change the winning point.
+    __global__ void activateShapeKernel(int count, const float* log_scales,
+                                        const float* quaternions, float* scales, float* rotations)
+    {
+        const int i = blockIdx.x * blockDim.x + threadIdx.x;
+        if (i >= count) return;
+        const float* q = quaternions + 4 * i;
+        // Match the four-lane reduction and rounded division of the reference norm.
+        const float even = __fadd_rn(__fmul_rn(q[0], q[0]), __fmul_rn(q[2], q[2]));
+        const float odd = __fadd_rn(__fmul_rn(q[1], q[1]), __fmul_rn(q[3], q[3]));
+        const float norm = fmaxf(sqrtf(even + odd), 1e-12f);
+        for (int k = 0; k < 4; ++k) rotations[4 * i + k] = q[k] / norm;
+        for (int k = 0; k < 3; ++k) scales[3 * i + k] = expf(log_scales[3 * i + k]);
+    }
+
+    __global__ void activateOpacityKernel(int count, const float* logits, float* opacity)
+    {
+        const int i = blockIdx.x * blockDim.x + threadIdx.x;
+        if (i < count) opacity[i] = 1.f / (1.f + expf(-logits[i]));
+    }
+}
+
+void CudaRasterizer::activateShape(int count, const float* log_scales, const float* quaternions,
+                                   float* scales, float* rotations)
+{
+    if (count) activateShapeKernel<<<(count + 255) / 256, 256>>>(count, log_scales, quaternions, scales, rotations);
+}
+
+void CudaRasterizer::activateOpacity(int count, const float* logits, float* opacity)
+{
+    if (count) activateOpacityKernel<<<(count + 255) / 256, 256>>>(count, logits, opacity);
+}

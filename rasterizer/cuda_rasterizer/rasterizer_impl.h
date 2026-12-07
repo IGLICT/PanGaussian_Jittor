@@ -72,3 +72,9 @@ namespace CudaRasterizer
 		return ((size_t)size) + 128;
 	}
 };
+namespace CudaRasterizer
+{
+    void activateShape(int count, const float* log_scales, const float* quaternions,
+                       float* scales, float* rotations);
+    void activateOpacity(int count, const float* logits, float* opacity);
+}
