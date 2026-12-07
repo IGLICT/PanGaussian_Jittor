@@ -59,6 +59,15 @@ The click arguments are view name, horizontal pixel, vertical pixel and hierarch
 
 For matched runs, use the same GPU model, seed, cameras, 2D masks, clustering backend and training options in both implementations. Use a fresh output directory when retraining a field produced by an earlier optimizer. Existing fields still open in the editor and query tools.
 
+When extending an existing hierarchy, `--parent-model` keeps its parent point assignments and fits every semantic field in Jittor. For a three-level run, levels 0 and 1 use the supplied partitions. Level 2 is clustered from the newly fitted field. Omit this option to discover every partition in Jittor.
+
+```bash
+bash scripts/run_pangaussian.sh scenes/my_scene runs/new_fields --levels 3 \
+  --parent-model runs/original_hierarchy
+```
+
+Use a separate output directory. The source run needs `hierarchy_level/level_K/entity_labels.npy` for each parent. The trainer verifies point order against the scene recorded in `complete.json`. For older or relocated runs, supply the source run’s `point_cloud/level_K/Final/point_cloud.ply` so it can verify the geometry directly. Each finer partition must subdivide its parent.
+
 The training wrapper uses reciprocal mask association, a squared prototype anchor and up to 2,000 optimization steps per level by default. It samples every fourth registered view. With `--levels 1` it trains the entity field alone. With `--levels 3` it can train two additional levels, each within its parent segments. Training stops early when no unused finer masks align with the current parents.
 
 | Option | Use |
