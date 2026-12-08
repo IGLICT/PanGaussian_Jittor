@@ -1,5 +1,7 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/icon.png" alt="" width="44" align="absmiddle"> PanGaussian</h1>
 
+<p align="center"><img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/research-partners.png" width="500" alt="Institute of Computing Technology, Chinese Academy of Sciences · Alibaba DAMO Academy · Alibaba Group"></p>
+
 <p align="center"><strong>Beyond Rendering: Panoptic Multi-Granularity Segmentation for Interactive 3D Scene Editing</strong></p>
 
 <p align="center">Tao Ma · Chaohui Yu · Shu-Yu Chen · Fan Wang · Yu-Kun Lai · Lin Gao<br>
@@ -13,14 +15,14 @@
 </p>
 
 <p align="center">
-  <a href="https://marine318.github.io/PanGaussian/#point-clouds"><picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/replica-room-point-cloud.jpg">
-    <img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/replica-room-point-cloud.gif" width="100%" alt="Two views of the same living room Gaussian point cloud. The room cutaway rotates on the left, while a camera inside shows the three predicted levels on the right.">
+  <a href="https://marine318.github.io/PanGaussian/#room-comparison"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-splat-comparison.jpg">
+    <img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-splat-comparison.webp" width="100%" alt="Matching camera views of Replica Room-0. The fine-level Gaussian point cloud is on the left and the 3D Gaussian Splatting rendering is on the right.">
   </picture></a>
 </p>
 
-<p align="center"><em><strong>Replica Room-0.</strong> The cutaway and interior view show the same living room as a Gaussian point cloud. Colors in the interior view follow the three levels predicted by the original PyTorch model.</em><br>
-<a href="https://marine318.github.io/PanGaussian/#point-clouds">Rotate the room in 3D</a> &nbsp;·&nbsp; <a href="https://marine318.github.io/PanGaussian/#explore">Inspect the predicted masks</a></p>
+<p align="center"><em><strong>Replica Room-0.</strong> The original PyTorch model renders this camera path through the living room. The Gaussian point cloud is colored by predicted part. The RGB view uses the same camera at every frame.</em><br>
+<a href="https://marine318.github.io/PanGaussian/#room-comparison">Compare three viewpoints</a> &nbsp;·&nbsp; <a href="https://marine318.github.io/PanGaussian/#point-clouds">Rotate the room in 3D</a> &nbsp;·&nbsp; <a href="https://marine318.github.io/PanGaussian/#explore">Inspect the masks</a></p>
 
 This is the native Jittor implementation of PanGaussian. The segmentation field, differentiable renderer, cross-view queries and editor run in Jittor. Prepare the 2D masks externally and train the hierarchy on a frozen 3DGS reconstruction.
 
