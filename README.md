@@ -16,8 +16,8 @@
 
 <p align="center">
   <a href="https://marine318.github.io/PanGaussian/#room-comparison"><picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-loop.jpg">
-    <img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-loop.webp" width="100%" alt="Replica Room-0 in motion. The top row shows the Gaussian point cloud and the bottom row shows the matching 3DGS rendering. Each row pairs the rotating original-color cutaway on the left with indoor segmentation cycling through three levels on the right.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-white.jpg">
+    <img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-white.webp" width="100%" alt="Replica Room-0 in motion. The top row shows the Gaussian point cloud and the bottom row shows the matching 3DGS rendering. Each row pairs the rotating original-color cutaway on the left with indoor segmentation cycling through three levels on the right.">
   </picture></a>
 </p>
 
