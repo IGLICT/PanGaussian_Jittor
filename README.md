@@ -1,6 +1,6 @@
-<h1 align="center"><img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/icon.png" alt="" width="44" align="absmiddle"> PanGaussian</h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/alibaba-damo-academy/PanGaussian/main/docs/assets/icon.png" alt="" width="44" align="absmiddle"> PanGaussian</h1>
 
-<p align="center"><img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/research-partners.png" width="500" alt="Institute of Computing Technology, Chinese Academy of Sciences · Alibaba DAMO Academy · Alibaba Group"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/alibaba-damo-academy/PanGaussian/main/docs/assets/research-partners.png" width="500" alt="Institute of Computing Technology, Chinese Academy of Sciences · Alibaba DAMO Academy · Alibaba Group"></p>
 
 <p align="center"><strong>Beyond Rendering: Panoptic Multi-Granularity Segmentation for Interactive 3D Scene Editing</strong></p>
 
@@ -8,21 +8,21 @@
 <strong>AAAI 2027</strong> &nbsp; / &nbsp; Native Jittor implementation</p>
 
 <p align="center">
-  <a href="https://marine318.github.io/PanGaussian/"><strong>Project page ↗</strong></a> &nbsp; / &nbsp;
-  <a href="https://marine318.github.io/PanGaussian/assets/paper.pdf">Paper PDF</a> &nbsp; / &nbsp;
-  <a href="https://github.com/Marine318/PanGaussian">PyTorch</a> &nbsp; / &nbsp;
+  <a href="https://alibaba-damo-academy.github.io/PanGaussian/"><strong>Project page ↗</strong></a> &nbsp; / &nbsp;
+  <a href="https://alibaba-damo-academy.github.io/PanGaussian/assets/paper.pdf">Paper PDF</a> &nbsp; / &nbsp;
+  <a href="https://github.com/alibaba-damo-academy/PanGaussian">PyTorch</a> &nbsp; / &nbsp;
   <a href="https://github.com/IGLICT/PanGaussian_Jittor">Jittor</a>
 </p>
 
 <p align="center">
-  <a href="https://marine318.github.io/PanGaussian/#room-comparison"><picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-white.jpg">
-    <img src="https://raw.githubusercontent.com/Marine318/PanGaussian/main/docs/assets/room0-cutaway-white.webp" width="100%" alt="Replica Room-0 in motion. The top row shows the Gaussian point cloud and the bottom row shows the matching 3DGS rendering. Each row pairs the rotating original-color cutaway on the left with indoor segmentation cycling through three levels on the right.">
+  <a href="https://alibaba-damo-academy.github.io/PanGaussian/#room-comparison"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/alibaba-damo-academy/PanGaussian/main/docs/assets/room0-cutaway-white.jpg">
+    <img src="https://raw.githubusercontent.com/alibaba-damo-academy/PanGaussian/main/docs/assets/room0-cutaway-white.webp" width="100%" alt="Replica Room-0 in motion. The top row shows the Gaussian point cloud and the bottom row shows the matching 3DGS rendering. Each row pairs the rotating original-color cutaway on the left with indoor segmentation cycling through three levels on the right.">
   </picture></a>
 </p>
 
 <p align="center"><em><strong>Replica Room-0.</strong> The original PyTorch model as a Gaussian point cloud (top) and a 3DGS rendering (bottom). The room cutaway rotates in its original colors. Inside the room, both views move and switch segmentation levels together.</em><br>
-<a href="https://marine318.github.io/PanGaussian/#room-comparison">Watch the animation</a> &nbsp;·&nbsp; <a href="https://marine318.github.io/PanGaussian/#point-clouds">Rotate the room in 3D</a> &nbsp;·&nbsp; <a href="https://marine318.github.io/PanGaussian/#room-tour">Explore more viewpoints</a></p>
+<a href="https://alibaba-damo-academy.github.io/PanGaussian/#room-comparison">Watch the animation</a> &nbsp;·&nbsp; <a href="https://alibaba-damo-academy.github.io/PanGaussian/#point-clouds">Rotate the room in 3D</a> &nbsp;·&nbsp; <a href="https://alibaba-damo-academy.github.io/PanGaussian/#room-tour">Explore more viewpoints</a></p>
 
 This is the native Jittor implementation of PanGaussian. The segmentation field, differentiable renderer, cross-view queries and editor run in Jittor. Prepare the 2D masks externally and train the hierarchy on a frozen 3DGS reconstruction.
 
